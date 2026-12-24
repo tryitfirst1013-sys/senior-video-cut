@@ -290,6 +290,7 @@ def make(src, wd):
 
 def check(_, wd):
     """印出每一項好不好，最後自己做一支影片試剪。有 ✗ 就照 AGENT.md 的備援做，不要硬跑。"""
+    os.environ.setdefault('HF_HUB_ETAG_TIMEOUT', '15'); os.environ.setdefault('HF_HUB_DOWNLOAD_TIMEOUT', '30')
     import platform, time, importlib.util as iu, urllib.request as ur
     say = lambda ok, a, b='': print(('✓ ' if ok else '✗ ') + a + ('：' + str(b) if b != '' else ''), flush=True)
     say(sys.version_info >= (3, 9), 'Python', platform.python_version() + ' ' + platform.system() + ' ' + platform.machine())
@@ -300,6 +301,9 @@ def check(_, wd):
         try: say(ur.urlopen(ur.Request(u, headers={'User-Agent': 'python'}), timeout=12).status == 200, '連得到' + n)
         except Exception as e: say(False, '連得到' + n, type(e).__name__)
     say(bool(iu.find_spec('faster_whisper')), '聽打套件'); say(bool(iu.find_spec('jieba')), '斷詞套件')
+    try:
+        from faster_whisper import WhisperModel; WhisperModel(os.environ.get('CUT_MODEL', 'small'), device='cpu', compute_type='int8'); say(True, '聽打模型')
+    except BaseException as e: say(False, '聽打模型（會改用備援）', type(e).__name__)
     say(b' ass ' in subprocess.run([ff(), '-hide_banner', '-filters'], capture_output=True).stdout, 'ffmpeg 能上字幕')
     t0 = time.time(); src = os.path.join(wd, 'test.mp4')
     run([ff(), '-y', '-v', 'error', '-f', 'lavfi', '-i', 'color=c=0x2f6f8f:s=720x1280:r=30:d=6', '-f', 'lavfi', '-i', "aevalsrc='0.3*sin(2*PI*220*t)*(lt(t,2)+gt(t,4))':s=44100:d=6", '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-shortest', src])

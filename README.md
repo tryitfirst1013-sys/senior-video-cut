@@ -7,10 +7,4 @@
 - **測試版**：在 Mac 上測過，還沒在手機的 AI 助理裡測過。
 - 配樂由程式合成。字型是 LINE Seed TW，授權見 `font-license.txt`。
 
-```bash
-pip install numpy imageio-ffmpeg     # 核心
-pip install faster-whisper jieba     # 聽打，裝不起來也能剪
-python cut.py check x work           # 自我檢查
-python cut.py listen 影片.mp4 work
-python cut.py make 影片.mp4 work
-```
+安裝和使用步驟都在 [AGENT.md](AGENT.md)。

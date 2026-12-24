@@ -8,9 +8,18 @@
 - 剪好先給長輩看。長輩說「發」才發。
 
 ## 步驟
-1. 裝核心（一定要）：`pip install numpy imageio-ffmpeg`。不用另外裝 ffmpeg。
-2. 裝聽打（能裝就裝）：`pip install faster-whisper jieba`。裝不起來就跳過，後面有備援。
-3. **自我檢查：`python cut.py check x work`**。會自己做一支 6 秒影片試剪。看到「✓ 試剪成功」才往下做；有 ✗ 先記下來。
+工具、套件、工作夾都放在家目錄 `~/senior-video-cut`，不要放暫存資料夾，換機器時才不會不見。
+1. 下載和安裝核心（一定要）：
+```bash
+cd ~ && (test -d senior-video-cut || git clone --depth 1 https://github.com/tryitfirst1013-sys/senior-video-cut)
+cd ~/senior-video-cut && python3 -m venv .venv
+.venv/bin/python -m pip install numpy imageio-ffmpeg
+```
+   `venv` 建不起來就改用 `python3 -m pip install --user numpy imageio-ffmpeg`，後面的 `python` 都換成 `python3`。
+2. 裝聽打（能裝就裝）：`.venv/bin/python -m pip install faster-whisper jieba`。第一次聽打會從 huggingface.co 下載約 500MB 的模型；連線被擋，就問使用者可不可以放行。還是不行就跳過，後面有備援。
+3. **自我檢查：`.venv/bin/python cut.py check x work`**。會自己做一支 6 秒影片試剪。看到「✓ 試剪成功」才往下做；有 ✗ 先記下來。
+
+下面的 `python` 都是指 `.venv/bin/python`。影片檔先改成英文檔名，例如 `in.mp4`。一次只剪一支。影片太大傳不進來，就請使用者放 Google Drive 再給你。
 4. 聽：`python cut.py listen 影片檔 work`，會印出有編號的逐字稿。
    - 印出「改用備援」時，每段只有時間、沒有字。請你自己聽每一段，把整句寫進 plan.json 的 `fix`。聽不到就不要寫，那段不會有字幕。**不要猜。**
 5. 你來判斷，寫 `work/plan.json`（格式在下面）。
